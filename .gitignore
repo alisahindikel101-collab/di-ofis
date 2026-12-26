@@ -1,0 +1,43 @@
+# Unity'nin kendi ürettiği klasörler: proje açılınca her bilgisayarda yeniden oluşur
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/.utmp/
+
+# Oyunun derlenmiş hâli
+/[Bb]uild/
+/[Bb]uilds/
+*.apk
+*.aab
+*.unitypackage
+
+# Kod editörlerinin ürettiği dosyalar
+/.vs/
+/.vscode/
+/.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.pidb
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Çökme raporları
+sysinfo.txt
+mono_crash.*
+
+# Blender'ın otomatik yedekleri
+*.blend1
+*.blend2
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini

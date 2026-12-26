@@ -1,0 +1,15 @@
+# Metin dosyaları depoda hep aynı satır sonuyla (LF) durur
+* text=auto eol=lf
+
+# Bunlar metin değildir, olduğu gibi saklanır
+*.fbx binary
+*.blend binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.dll binary
