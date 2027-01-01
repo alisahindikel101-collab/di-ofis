@@ -21,7 +21,9 @@ namespace DiOfis.Interaction
         [SerializeField] private UnityEvent onInteract = new UnityEvent();
 
         public string DisplayName => displayName;
-        public string ActionName => actionName;
+
+        /// <summary>Yapılacak işin ekrandaki adı. Duruma göre değişebilir: kâğıdı sıkışan yazıcıda "Düzelt" yazar.</summary>
+        public virtual string ActionName => actionName;
 
         /// <summary>Kullanınca paradaki değişim (TL); 0 ise ekranda yazmaz.</summary>
         public virtual int MoneyChange => 0;
@@ -34,6 +36,9 @@ namespace DiOfis.Interaction
 
         /// <summary>Kullanılamıyorsa ekranda yazacak neden, örneğin "Paran yetmiyor". Boşsa hiçbir şey yazmaz.</summary>
         public virtual string BlockedReason => null;
+
+        /// <summary>Elde eşya varken de kullanılabilir mi? Örneğin elinde dosyayla sandalyeye oturan oyuncunun dosyası elinde kalır.</summary>
+        public virtual bool WorksWithItem => false;
 
         /// <summary>Oyuncu nesneye bakıp sol tıkladığında çağrılır.</summary>
         public virtual void Interact()

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8969124330213494016
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4647515047040653826, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: displayName
+      value: "Yanl\u0131\u015F Masadaki Dosya"
+      objectReference: {fileID: 0}
+    - target: {fileID: 5106246970365429226, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fdd4890c0877de744a5e5c2f6d22ba41, type: 2}
+    - target: {fileID: 5973689885040571940, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_Name
+      value: KirmiziDosya
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8255436117119664544, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4537986e4a379384aba3a6f01fdadfa2, type: 3}

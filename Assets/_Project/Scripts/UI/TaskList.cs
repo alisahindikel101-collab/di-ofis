@@ -9,10 +9,20 @@ namespace DiOfis.UI
     /// Görev listesi: iki görev satırı, altlarında günlük hedef sayacı ve bilgi yazısı.
     /// Ekran kalabalık olmasın diye kapalı durur, Q ile açılıp kapanır.
     /// Kapalıyken yalnızca yeni gelen, ilerleyen veya biten görevin satırı kısa süre görünür.
+    /// Toplantı çağrılınca kırmızı satırı en üste gelir, ötekiler bir sıra aşağı kayar.
     /// </summary>
     [DisallowMultipleComponent]
     public class TaskList : MonoBehaviour
     {
+        // Toplantı satırı gelince ötekilerin kayma hızı (saniyede ekran birimi).
+        private const float MoveSpeed = 400f;
+
+        [Header("Referanslar")]
+        [Tooltip("İki görev satırı, sayaç ve bilgi yazısı bu objenin altındadır; toplantı satırına yer açmak için hep birlikte kayarlar.")]
+        [SerializeField] private RectTransform tasks;
+        [SerializeField] private TaskRow meetingRow;
+
+        [Header("Ayarlar")]
         [Tooltip("Listeyi açıp kapatan tuş.")]
         [SerializeField] private Key toggleKey = Key.Q;
         [Tooltip("Liste kapalıyken yeni gelen görevin ekranda kalma süresi (saniye).")]
@@ -20,10 +30,11 @@ namespace DiOfis.UI
         [SerializeField] private float newTaskTime = 5f;
 
         private FirstPersonController player;
+        private SlidingPanel[] panels;
 
         public Key ToggleKey => toggleKey;
 
-        /// <summary>Görev satırları, yukarıdan aşağıya.</summary>
+        /// <summary>İki görevin satırları, yukarıdan aşağıya. Toplantı satırı bunlara dahil değildir.</summary>
         public TaskRow[] Rows { get; private set; }
 
         /// <summary>Oyuncu listeyi açık tutuyor mu?</summary>
@@ -32,8 +43,8 @@ namespace DiOfis.UI
         /// <summary>Görevlerin hepsi gösteriliyor mu? Böyleyken tuş listeyi gizler, değilse açar.</summary>
         public bool ShowsAll => IsOpen || Array.TrueForAll(Rows, row => row.IsShowing);
 
-        /// <summary>Ekranda en az bir görev satırı var mı?</summary>
-        public bool HasRowOnScreen => Array.Exists(Rows, row => row.IsOnScreen);
+        /// <summary>Ekranda en az bir görev satırı veya sayaç var mı? Toplantı satırı sayılmaz.</summary>
+        public bool HasPanelOnScreen => Array.Exists(panels, panel => panel.IsOnScreen);
 
         /// <summary>Liste görünebilir mi? Gün sonu ekranı veya menü açıkken gizlenir.</summary>
         public bool CanShow => player != null && player.InputEnabled;
@@ -43,12 +54,15 @@ namespace DiOfis.UI
 
         private void Awake()
         {
-            Rows = GetComponentsInChildren<TaskRow>();
+            Rows = tasks.GetComponentsInChildren<TaskRow>();
+            panels = tasks.GetComponentsInChildren<SlidingPanel>();
             player = FindAnyObjectByType<FirstPersonController>();
         }
 
         private void Update()
         {
+            MakeRoomForMeeting();
+
             Keyboard keyboard = Keyboard.current;
             if (!CanShow || keyboard == null || !keyboard[toggleKey].wasPressedThisFrame) return;
 
@@ -59,6 +73,13 @@ namespace DiOfis.UI
             {
                 row.Hide();
             }
+        }
+
+        private void MakeRoomForMeeting()
+        {
+            // İki satırın arası, bir satırın kapladığı yerdir.
+            Vector2 place = meetingRow.IsOnScreen ? Rows[1].Position - Rows[0].Position : Vector2.zero;
+            tasks.anchoredPosition = Vector2.MoveTowards(tasks.anchoredPosition, place, MoveSpeed * Time.deltaTime);
         }
     }
 }

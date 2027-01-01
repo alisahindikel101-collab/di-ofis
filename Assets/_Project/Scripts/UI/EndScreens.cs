@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace DiOfis.UI
 {
     /// <summary>
-    /// Gün sonu ekranı, oyun sonu ekranı ve gün geçişindeki siyah perde.
+    /// Gün sonunda ve oyun sonunda açılan not defteri ile gün geçişindeki siyah perde.
     /// Kendi Canvas'ı vardır ve göstergelerin üstünde görünür. Ne zaman açılacağına Day Cycle karar verir.
     /// </summary>
     [DisallowMultipleComponent]
@@ -32,32 +32,47 @@ namespace DiOfis.UI
         [SerializeField] private EndingText burnout;
         [Tooltip("Son gün stajyer olarak bitince.")]
         [SerializeField] private EndingText intern;
+        [Tooltip("Son gün çalışan olarak bitince.")]
+        [SerializeField] private EndingText employee;
+        [Tooltip("Oyuncu müdür olunca.")]
+        [SerializeField] private EndingText manager;
 
         [Header("Gün sonu yorumları")]
         [SerializeField] private string reachedComment = "Günlük hedefi tutturdun!";
         [SerializeField] private string closeComment = "Günlük hedefe az kaldı.";
         [SerializeField] private string halfComment = "Günlük hedefin yarısını yaptın.";
         [SerializeField] private string farComment = "Günlük hedefin gerisinde kaldın.";
-        [SerializeField] private string nextDayButton = "Sonraki Gün";
-        [SerializeField] private string lastDayButton = "Sonucu Gör";
+
+        [Header("Terfi haberi")]
+        [SerializeField] private string employeePromotion = "Terfi ettin! Artık Çalışansın.";
+        [SerializeField] private string managerPromotion = "Terfi ettin! Artık Müdürsün.";
 
         [Header("Renkler")]
-        [SerializeField] private Color neutralColor = Color.white;
-        [SerializeField] private Color gainColor = new Color(0.42f, 0.9f, 0.46f);
-        [SerializeField] private Color lossColor = new Color(1f, 0.35f, 0.31f);
+        [SerializeField] private Color neutralColor = new Color(0.14f, 0.15f, 0.18f);
+        [SerializeField] private Color gainColor = new Color(0.09f, 0.55f, 0.28f);
+        [SerializeField] private Color lossColor = new Color(0.84f, 0.18f, 0.17f);
+
+        [Header("Referanslar: not defteri")]
+        [SerializeField] private Popup notepad;
+        [SerializeField] private GameObject dayPage;
+        [SerializeField] private GameObject endPage;
+        [Tooltip("Oyunun bittiği akşam görünmez: o akşamdan sonra oynanacak gün yoktur.")]
+        [SerializeField] private GameObject saveButton;
+        [Tooltip("Oyun kaydedilince defterin altında görünen yazı.")]
+        [SerializeField] private GameObject savedNote;
 
         [Header("Referanslar: gün sonu")]
-        [SerializeField] private Popup dayPanel;
         [SerializeField] private TMP_Text dayTitle;
         [SerializeField] private TMP_Text dayComment;
+        [Tooltip("Terfi edilen günün sonunda görünen sarı satır.")]
+        [SerializeField] private GameObject promotionStrip;
+        [SerializeField] private TMP_Text promotionText;
         [SerializeField] private TMP_Text tasksText;
         [SerializeField] private TMP_Text moneyText;
         [SerializeField] private TMP_Text happinessText;
         [SerializeField] private TMP_Text reputationText;
-        [SerializeField] private TMP_Text nextButtonText;
 
         [Header("Referanslar: oyun sonu")]
-        [SerializeField] private Popup endPanel;
         [SerializeField] private Image endIcon;
         [SerializeField] private TMP_Text endTitle;
         [SerializeField] private TMP_Text endMessage;
@@ -80,6 +95,7 @@ namespace DiOfis.UI
             }
             cycle.DayEnded += ShowDay;
             cycle.GameEnded += ShowEnding;
+            cycle.ModeChanged += OnModeChanged;
 
             // Oyun siyah ekrandan yumuşakça açılır.
             curtain.Open(true);
@@ -92,23 +108,22 @@ namespace DiOfis.UI
 
             cycle.DayEnded -= ShowDay;
             cycle.GameEnded -= ShowEnding;
+            cycle.ModeChanged -= OnModeChanged;
         }
 
-        /// <summary>"Sonraki Gün" düğmesi bunu çağırır.</summary>
-        public void Continue()
+        /// <summary>Gün sonundaki "Devam Et" ve X: sıradaki güne, son akşamda oyunun sonucuna geçer.</summary>
+        public void Continue() => ChangeBehindCurtain(cycle.Continue);
+
+        /// <summary>"Kaydet" düğmesi: bu akşamı saklar.</summary>
+        public void Save()
         {
-            dayPanel.Close();
-            StartCoroutine(DoBehindCurtain(cycle.Continue));
+            cycle.Save();
+            savedNote.SetActive(true);
         }
 
-        /// <summary>"Tekrar Başla" düğmesi bunu çağırır.</summary>
-        public void Restart()
-        {
-            endPanel.Close();
-            StartCoroutine(DoBehindCurtain(cycle.Restart));
-        }
+        /// <summary>Ekran tamamen kararınca verilen işi yapar, sonra ekranı yeniden açar. Giriş ekranı da bunu kullanır.</summary>
+        public void ChangeBehindCurtain(Action change) => StartCoroutine(DoBehindCurtain(change));
 
-        /// <summary>Ekran tamamen kararınca verilen işi yapar, sonra ekranı yeniden açar.</summary>
         private IEnumerator DoBehindCurtain(Action change)
         {
             curtain.Open();
@@ -128,6 +143,8 @@ namespace DiOfis.UI
                 DayResult.Half => halfComment,
                 _ => farComment
             };
+            promotionStrip.SetActive(day.IsPromoted);
+            promotionText.text = day.Rank == Rank.Manager ? managerPromotion : employeePromotion;
 
             tasksText.text = $"{day.Tasks}/{day.Target}";
             tasksText.color = day.Result == DayResult.Reached ? gainColor : neutralColor;
@@ -135,8 +152,8 @@ namespace DiOfis.UI
             ShowChange(happinessText, day.HappinessChange, ChangeText.Percent(day.HappinessChange));
             ShowChange(reputationText, day.ReputationChange, ChangeText.Percent(day.ReputationChange));
 
-            nextButtonText.text = day.IsLastDay ? lastDayButton : nextDayButton;
-            dayPanel.Open();
+            savedNote.SetActive(false);
+            OpenNotepad(dayPage, !day.EndsGame);
         }
 
         private void ShowEnding(Ending ending)
@@ -145,13 +162,29 @@ namespace DiOfis.UI
             {
                 Ending.Fired => fired,
                 Ending.Burnout => burnout,
+                Ending.Employee => employee,
+                Ending.Manager => manager,
                 _ => intern
             };
             endTitle.text = text.title;
             endMessage.text = text.message;
             endIcon.sprite = text.icon;
             endIcon.color = text.iconColor;
-            endPanel.Open();
+            OpenNotepad(endPage, false);
+        }
+
+        private void OpenNotepad(GameObject page, bool canSave)
+        {
+            dayPage.SetActive(page == dayPage);
+            endPage.SetActive(page == endPage);
+            saveButton.SetActive(canSave);
+            notepad.Open();
+        }
+
+        private void OnModeChanged()
+        {
+            // Yeni gün de giriş ekranı da siyah perdenin arkasında gelir; defter orada, bir anda kapanır.
+            if (cycle.Mode != GameMode.EndScreen) notepad.Close(true);
         }
 
         /// <summary>Artış yeşil, azalış kırmızı yazılır.</summary>

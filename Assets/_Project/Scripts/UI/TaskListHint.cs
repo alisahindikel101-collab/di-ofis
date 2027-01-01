@@ -44,9 +44,9 @@ namespace DiOfis.UI
 
         private void Update()
         {
-            // Liste kapalıyken tek bir satır gelirse yazı ona yer açar.
+            // Liste kapalıyken bir satır veya sayaç gelirse yazı ona yer açar.
             bool listShown = list.ShowsAll;
-            bool hasPlace = listShown || !list.HasRowOnScreen;
+            bool hasPlace = listShown || !list.HasPanelOnScreen;
             bool visible = hints.AreVisible && list.CanShow && hasPlace && listShown == writtenForList;
             group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, Time.deltaTime / (visible ? FadeInTime : FadeOutTime));
 

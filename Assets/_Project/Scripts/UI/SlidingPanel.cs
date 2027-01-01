@@ -15,13 +15,16 @@ namespace DiOfis.UI
         private const float SlideLag = 0.1f;
 
         // Gizli parça yerinin bu kadar solunda, ekranın dışında bekler (ekran birimi).
-        private const float SlideDistance = 560f;
+        private const float SlideDistance = 700f;
 
         private CanvasGroup group;
         private RectTransform rect;
 
         /// <summary>Parçanın ekrandaki yeri.</summary>
         public Vector2 Position { get; protected set; }
+
+        /// <summary>Parçanın yeri dolu mu? Boşsa altındakiler oraya çıkabilir.</summary>
+        public virtual bool IsOnScreen => Slide > 0f;
 
         /// <summary>0: ekranın dışında, 1: yerinde.</summary>
         protected float Slide { get; set; }

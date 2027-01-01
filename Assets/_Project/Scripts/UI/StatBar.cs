@@ -19,12 +19,7 @@ namespace DiOfis.UI
         [Tooltip("Dolgunun arkasında, değişen kısmı renkli gösteren parça.")]
         [SerializeField] private Image change;
 
-        [Header("Renkler")]
-        [SerializeField] private Color normalColor = Color.white;
-        [Tooltip("Değer bu oranın altındayken bar uyarı renginde görünür. 0 = uyarı yok.")]
-        [Range(0f, 1f)]
-        [SerializeField] private float warnBelow;
-        [SerializeField] private Color warnColor = new Color(1f, 0.35f, 0.31f);
+        [Header("Değişen kısmın rengi")]
         [SerializeField] private Color gainColor = new Color(0.42f, 0.9f, 0.46f);
         [SerializeField] private Color lossColor = new Color(1f, 0.35f, 0.31f);
 
@@ -32,8 +27,8 @@ namespace DiOfis.UI
         private float oldValue;
         private float holdLeft;
 
-        /// <summary>Barın şu anki rengi; yanındaki simge de aynı renge boyanır.</summary>
-        public Color CurrentColor => fill.color;
+        /// <summary>Barın rengini değiştirir. Mutluluk barı, yanındaki yüzle aynı rengi alır.</summary>
+        public void SetColor(Color color) => fill.color = color;
 
         /// <summary>Barın değerini (0-1) gösterir. Her karede çağrılır.</summary>
         public void Show(float newValue)
@@ -61,7 +56,6 @@ namespace DiOfis.UI
             bool changing = !Mathf.Approximately(value, oldValue);
             SetWidth(fill, Mathf.Min(value, oldValue));
             SetWidth(change, changing ? Mathf.Max(value, oldValue) : 0f);
-            fill.color = value < warnBelow ? warnColor : normalColor;
             change.color = value > oldValue ? gainColor : lossColor;
         }
 

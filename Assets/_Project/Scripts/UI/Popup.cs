@@ -34,7 +34,8 @@ namespace DiOfis.UI
             float target = open ? 1f : 0f;
             if (group.alpha == target) return;
 
-            float step = Mathf.Min(Time.deltaTime, MaxStep) / fadeTime;
+            // Gerçek zamanı kullanır: oyun durdurulmuşken de açılıp kapanabilir.
+            float step = Mathf.Min(Time.unscaledDeltaTime, MaxStep) / fadeTime;
             group.alpha = Mathf.MoveTowards(group.alpha, target, step);
             UpdateClicks();
         }

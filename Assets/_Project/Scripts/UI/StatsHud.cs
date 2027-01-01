@@ -35,6 +35,11 @@ namespace DiOfis.UI
         [SerializeField] private Sprite neutralFace;
         [SerializeField] private Sprite sadFace;
 
+        [Header("Mutluluk barının yüze uyan renkleri")]
+        [SerializeField] private Color happyColor = new Color(0.318f, 0.839f, 0.475f);
+        [SerializeField] private Color neutralColor = new Color(0.988f, 0.78f, 0.275f);
+        [SerializeField] private Color sadColor = new Color(0.969f, 0.42f, 0.388f);
+
         private GameState state;
         private DayClock clock;
         private DayCycle cycle;
@@ -142,8 +147,16 @@ namespace DiOfis.UI
             happinessBar.Show(state.Happiness / 100f);
             reputationBar.Show(state.Reputation / 100f);
 
-            face.sprite = state.Happiness > 60 ? happyFace : state.Happiness > 25 ? neutralFace : sadFace;
-            face.color = happinessBar.CurrentColor;
+            if (state.Happiness > 60) ShowMood(happyFace, happyColor);
+            else if (state.Happiness > 25) ShowMood(neutralFace, neutralColor);
+            else ShowMood(sadFace, sadColor);
+        }
+
+        /// <summary>Yüz ve yanındaki bar her zaman aynı renktedir.</summary>
+        private void ShowMood(Sprite sprite, Color color)
+        {
+            face.sprite = sprite;
+            happinessBar.SetColor(color);
         }
     }
 }

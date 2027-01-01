@@ -1,3 +1,4 @@
+using System;
 using DiOfis.Core;
 using TMPro;
 using UnityEngine;
@@ -58,9 +59,9 @@ namespace DiOfis.UI
                 visible = list.ShowsAll || showLeft > 0f;
             }
 
-            // Alttaki satırın yeri boşsa sayaç oraya çıkar, satır gelince yeniden altına iner.
-            TaskRow lastRow = list.Rows[list.Rows.Length - 1];
-            Vector2 place = list.ShowsAll || lastRow.IsOnScreen ? underRows : lastRow.Position;
+            // Sayaç ekrandaki son satırın hemen altında durur, altına yeni satır gelince ona yer açar.
+            int last = list.ShowsAll ? list.Rows.Length - 1 : Array.FindLastIndex(list.Rows, row => row.IsOnScreen);
+            Vector2 place = last < list.Rows.Length - 1 ? list.Rows[last + 1].Position : underRows;
             if (Slide == 0f) Position = place;
             else if (visible) Position = Vector2.MoveTowards(Position, place, MoveSpeed * Time.deltaTime);
 

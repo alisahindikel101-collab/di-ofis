@@ -166,9 +166,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DiOfis.UI.StatBar
   fill: {fileID: 665696981615640262}
   change: {fileID: 8425972361400595860}
-  normalColor: {r: 0.42, g: 0.7, b: 1, a: 1}
-  warnBelow: 0
-  warnColor: {r: 1, g: 0.35, b: 0.31, a: 1}
   gainColor: {r: 0.42, g: 0.9, b: 0.46, a: 1}
   lossColor: {r: 1, g: 0.35, b: 0.31, a: 1}
 --- !u!1 &1788586402021235597
@@ -282,10 +279,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1932772307717223620}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 120, y: 50}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4275652830395094206
 CanvasRenderer:
@@ -324,7 +321,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 3439329279
   m_fontColor: {r: 1, g: 1, b: 1, a: 0.8}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -337,7 +334,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -587,6 +584,9 @@ MonoBehaviour:
   happyFace: {fileID: 21300000, guid: 056558a39147332458592890211f5af1, type: 3}
   neutralFace: {fileID: 21300000, guid: 9ff3a992f44eba144823cdca6033f96d, type: 3}
   sadFace: {fileID: 21300000, guid: 126a6ba30c091ad4d83dfcf300de8004, type: 3}
+  happyColor: {r: 0.318, g: 0.839, b: 0.475, a: 1}
+  neutralColor: {r: 0.988, g: 0.78, b: 0.275, a: 1}
+  sadColor: {r: 0.969, g: 0.42, b: 0.388, a: 1}
 --- !u!1 &3461436925408967145
 GameObject:
   m_ObjectHideFlags: 0
@@ -929,11 +929,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DiOfis.UI.StatBar
   fill: {fileID: 5625766876586103243}
   change: {fileID: 4587461772233409709}
-  normalColor: {r: 1, g: 0.79, b: 0.24, a: 1}
-  warnBelow: 0.25
-  warnColor: {r: 1, g: 0.35, b: 0.31, a: 1}
-  gainColor: {r: 0.42, g: 0.9, b: 0.46, a: 1}
-  lossColor: {r: 1, g: 0.35, b: 0.31, a: 1}
+  gainColor: {r: 0.82, g: 1, b: 0.85, a: 1}
+  lossColor: {r: 0.8, g: 0.13, b: 0.13, a: 1}
 --- !u!1 &5095343208581558567
 GameObject:
   m_ObjectHideFlags: 0
@@ -946,7 +943,7 @@ GameObject:
   - component: {fileID: 8657054053897167905}
   - component: {fileID: 2060836951140758874}
   m_Layer: 5
-  m_Name: Yildiz
+  m_Name: Sayginlik Simgesi
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -969,7 +966,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 44, y: 0}
-  m_SizeDelta: {x: 36, y: 36}
+  m_SizeDelta: {x: 44, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8657054053897167905
 CanvasRenderer:
@@ -992,7 +989,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.42, g: 0.7, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1001,7 +998,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: 9eedf2825b9694b4283a83ce1cfa66c2, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -1048,7 +1045,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -28}
-  m_SizeDelta: {x: 208, y: 48}
+  m_SizeDelta: {x: 0, y: 48}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &3074706001733160006
 CanvasRenderer:
@@ -1163,7 +1160,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 44, y: 26}
-  m_SizeDelta: {x: 42, y: 42}
+  m_SizeDelta: {x: 46, y: 46}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2884459291897578908
 CanvasRenderer:
@@ -1186,7 +1183,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.56, g: 0.87, b: 0.6, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1195,7 +1192,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: 2b7e6a48ca63f114b971a6eb1642813e, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -1238,7 +1235,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 44, y: -28}
-  m_SizeDelta: {x: 36, y: 36}
+  m_SizeDelta: {x: 40, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4255955227683231185
 CanvasRenderer:
@@ -1261,7 +1258,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.79, b: 0.24, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1270,7 +1267,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: 056558a39147332458592890211f5af1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1

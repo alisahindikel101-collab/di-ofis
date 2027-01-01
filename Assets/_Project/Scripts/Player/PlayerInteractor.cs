@@ -61,7 +61,7 @@ namespace DiOfis.Player
         public Carryable FocusedItem { get; private set; }
 
         /// <summary>
-        /// Şu an bakılan nesne; yoksa null. Elde eşya varken yalnızca o eşyayı alabilen nesne seçilir.
+        /// Şu an bakılan nesne; yoksa null. Elde eşya varken yalnızca o eşyayı alabilen veya eşyayla kullanılabilen nesne seçilir.
         /// Kullanılamayan nesne, nedeni ekranda yazsın diye seçilir.
         /// </summary>
         public Interactable FocusedStation { get; private set; }
@@ -70,8 +70,8 @@ namespace DiOfis.Player
         public bool CanUseFocus => FocusedItem != null
             || (FocusedStation != null && (Held != null || FocusedStation.CanInteract));
 
-        /// <summary>Menü veya bilgisayar paneli açıkken etkileşim kapalıdır.</summary>
-        public bool CanAct => movement.InputEnabled;
+        /// <summary>Menü veya bilgisayar paneli açıkken ve otururken etkileşim kapalıdır.</summary>
+        public bool CanAct => movement.InputEnabled && !movement.IsSeated;
 
         private void Awake()
         {
@@ -104,7 +104,8 @@ namespace DiOfis.Player
                 if (takeOrDrop && FocusedItem != null) Take(FocusedItem);
                 else if (click && FocusedStation != null && FocusedStation.CanInteract) FocusedStation.Interact();
             }
-            else if (FocusedStation != null) Give(FocusedStation);
+            else if (FocusedStation != null && FocusedStation.CanReceive(Held)) Give(FocusedStation);
+            else if (FocusedStation != null) FocusedStation.Interact();
             else if (takeOrDrop) Drop();
             else Throw();
         }
@@ -125,7 +126,8 @@ namespace DiOfis.Player
             Interactable station = hit.collider.GetComponentInParent<Interactable>();
             if (Held != null)
             {
-                if (station != null && station.CanReceive(Held)) FocusedStation = station;
+                bool usable = station != null && (station.CanReceive(Held) || (station.WorksWithItem && station.CanInteract));
+                if (usable) FocusedStation = station;
                 return;
             }
 

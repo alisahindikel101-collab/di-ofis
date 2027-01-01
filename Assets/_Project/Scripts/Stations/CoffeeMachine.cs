@@ -7,7 +7,8 @@ namespace DiOfis.Stations
     /// <summary>
     /// Kahve molası: el boşken sol tıkla kahve içilir, para azalır ve mutluluk artar.
     /// Aynı gün içilen her kahve biraz daha pahalıdır ve biraz daha az mutluluk verir; her sabah baştaki değerlere dönülür.
-    /// Mutfaktaki iki makinenin collider'ları bu objenin altındadır, böylece ikisi aynı sayacı kullanır.
+    /// Mutfaktaki iki makinenin collider'ları bu objenin altındadır, böylece ikisi aynı sayacı kullanır. Makineler bozulduğu gün
+    /// üstlerinde birer kâğıt durur ve kahve içilemez.
     /// </summary>
     public class CoffeeMachine : Interactable
     {
@@ -38,9 +39,12 @@ namespace DiOfis.Stations
         [Header("Görünüm")]
         [Tooltip("İçerken ekrana gelen bardak. Sahnede kapalı bekler.")]
         [SerializeField] private Transform cup;
+        [Tooltip("Makineler bozulunca üstlerinde görünen kâğıtlar. Sahnede kapalı beklerler.")]
+        [SerializeField] private GameObject[] brokenSigns = new GameObject[0];
 
         private GameState state;
         private DayCycle cycle;
+        private OfficeEvents events;
         private float drinkingLeft;
 
         /// <summary>Bugün içilen kahve sayısı.</summary>
@@ -60,12 +64,15 @@ namespace DiOfis.Stations
             get
             {
                 if (state == null || IsDrinking) return null;
+                if (IsBroken) return "Bugün bozuk";
                 if (state.Happiness >= 100) return "Mutluluğun tam";
                 return state.Money > Price ? null : $"Paran yetmiyor ({Price} TL)";
             }
         }
 
         private bool IsDrinking => drinkingLeft > 0f;
+
+        private bool IsBroken => events != null && events.IsCoffeeBroken;
 
         private void Awake()
         {
@@ -87,9 +94,17 @@ namespace DiOfis.Stations
             cycle.DayStarted += StartDay;
         }
 
+        private void Start()
+        {
+            events = FindAnyObjectByType<OfficeEvents>();
+            if (events != null) events.Changed += ShowSigns;
+            ShowSigns();
+        }
+
         private void OnDestroy()
         {
             if (cycle != null) cycle.DayStarted -= StartDay;
+            if (events != null) events.Changed -= ShowSigns;
         }
 
         private void Update()
@@ -119,6 +134,14 @@ namespace DiOfis.Stations
             CupsToday = 0;
             drinkingLeft = 0f;
             PutCupAway();
+        }
+
+        private void ShowSigns()
+        {
+            foreach (GameObject sign in brokenSigns)
+            {
+                sign.SetActive(IsBroken);
+            }
         }
 
         /// <summary>Bardak aşağıdan ağza gelir, eğilir ve yeniden iner.</summary>

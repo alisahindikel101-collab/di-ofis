@@ -12,7 +12,8 @@ namespace DiOfis.Tasks
         MeetingRoom,    // Toplantı odası
         Restroom,       // WC
         Kitchen,        // Mutfak
-        CoffeeMachine   // Kahve makinelerinin yanı
+        CoffeeMachine,  // Kahve makinelerinin yanı
+        MeetingTable    // Toplantı odasındaki masanın üstü
     }
 
     /// <summary>
@@ -23,8 +24,10 @@ namespace DiOfis.Tasks
     [RequireComponent(typeof(BoxCollider))]
     public class OfficePlace : MonoBehaviour
     {
-        // Sayının sonuna gelen ek, son rakama göre: 1'e, 2'ye, 6'ya, 10'a...
-        private static readonly string[] NumberEndings = { "a", "e", "ye", "e", "e", "e", "ya", "ye", "e", "a" };
+        // Sayının sonuna gelen ekler, 0'dan 9'a son rakama göre: 1'e, 2'ye, 6'ya... 1'deki, 3'teki, 6'daki... 1'in, 3'ün, 6'nın...
+        private static readonly string[] ToEndings = { "a", "e", "ye", "e", "e", "e", "ya", "ye", "e", "a" };
+        private static readonly string[] InEndings = { "daki", "deki", "deki", "teki", "teki", "teki", "daki", "deki", "deki", "daki" };
+        private static readonly string[] OfEndings = { "ın", "in", "nin", "ün", "ün", "in", "nın", "nin", "in", "un" };
 
         // Eşyanın belireceği yerin boş sayılması için gereken alanın yarısı (metre).
         private static readonly Vector3 SpotSize = new Vector3(0.11f, 0.02f, 0.11f);
@@ -40,15 +43,43 @@ namespace DiOfis.Tasks
 
         public PlaceKind Kind => kind;
 
-        /// <summary>Görev yazısında kullanılan hâli: "Masa 3’e", "çöp kutusuna", "WC’ye"...</summary>
+        /// <summary>Masanın numarası; masa değilse anlamı yoktur.</summary>
+        public int Number => number;
+
+        /// <summary>Görev yazısındaki hâli, hedefse: "Masa 3’e", "çöp kutusuna", "WC’ye"...</summary>
         public string To => kind switch
         {
-            PlaceKind.Desk => $"Masa {number}’{NumberEndings[number % 10]}",
+            PlaceKind.Desk => $"Masa {number}’{ToEndings[number % 10]}",
             PlaceKind.TrashBin => "çöp kutusuna",
             PlaceKind.MeetingRoom => "toplantı odasına",
             PlaceKind.Restroom => "WC’ye",
             PlaceKind.CoffeeMachine => "kahve makinesine",
+            PlaceKind.MeetingTable => "toplantı masasına",
             _ => "mutfağa"
+        };
+
+        /// <summary>Görev yazısındaki hâli, eşya oradan alınacaksa: "Masa 3’teki", "mutfaktaki"...</summary>
+        public string In => kind switch
+        {
+            PlaceKind.Desk => $"Masa {number}’{InEndings[number % 10]}",
+            PlaceKind.TrashBin => "çöp kutusundaki",
+            PlaceKind.MeetingRoom => "toplantı odasındaki",
+            PlaceKind.Restroom => "WC’deki",
+            PlaceKind.CoffeeMachine => "kahve makinesindeki",
+            PlaceKind.MeetingTable => "toplantı masasındaki",
+            _ => "mutfaktaki"
+        };
+
+        /// <summary>Görev yazısındaki hâli, eşya oraya aitse: "Masa 3’ün", "mutfağın"...</summary>
+        public string Of => kind switch
+        {
+            PlaceKind.Desk => $"Masa {number}’{OfEndings[number % 10]}",
+            PlaceKind.TrashBin => "çöp kutusunun",
+            PlaceKind.MeetingRoom => "toplantı odasının",
+            PlaceKind.Restroom => "WC’nin",
+            PlaceKind.CoffeeMachine => "kahve makinesinin",
+            PlaceKind.MeetingTable => "toplantı masasının",
+            _ => "mutfağın"
         };
 
         private void Awake()

@@ -30,8 +30,6 @@ namespace DiOfis.Tasks
         /// <summary>Dosya yazıcıda mı?</summary>
         public bool IsPrinting => step == Step.Print;
 
-        protected override Carryable CurrentPrefab => step == Step.BringFile ? base.CurrentPrefab : copyPrefab;
-
         public override bool CanBegin(TaskBoard board)
         {
             // Sahnede yazıcı yoksa bu görev hiç gelmez.
@@ -53,22 +51,23 @@ namespace DiOfis.Tasks
             step = Step.BringFile;
         }
 
-        /// <summary>Eldeki eşya bu görev için yazıcıya verilebilir mi? İki dosya varsa ikisi de olur.</summary>
-        public bool CanCopy(Carryable carried) => NeedsFile && IsTaskItem(carried);
+        /// <summary>Eldeki eşya, fotokopisi çekilecek dosya mı?</summary>
+        public bool CanCopy(Carryable carried) => NeedsFile && carried == Item;
 
-        /// <summary>Dosya yazıcıya verildi.</summary>
-        public void GiveFile(Carryable file)
+        /// <summary>Dosya yazıcıya verildi; kopyası çıkana kadar görevin eşyası yoktur.</summary>
+        public void GiveFile()
         {
-            HandOver(file);
+            Item = null;
             step = Step.Print;
         }
 
         /// <summary>Kopya yazıcıdan çıktı: artık o taşınacak.</summary>
-        public void TakeCopy(Vector3 position, Quaternion rotation)
+        public Carryable TakeCopy(Vector3 position, Quaternion rotation)
         {
             step = Step.BringCopy;
             Item = Instantiate(copyPrefab, position, rotation);
-            ChangeTitle(copyTitle, TargetName);
+            ChangeTitle(copyTitle, Target);
+            return Item;
         }
     }
 }

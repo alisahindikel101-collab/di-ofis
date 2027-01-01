@@ -59,6 +59,13 @@ namespace DiOfis.Core
             elapsed = 0f;
         }
 
+        /// <summary>Takvimi kaydedilen akşama alır: o gün, saat 17:00.</summary>
+        public void Restore(SavedGame save)
+        {
+            Day = save.Day;
+            elapsed = secondsPerDay;
+        }
+
         /// <summary>Sonraki günü 09:00'dan başlatır.</summary>
         public void StartNextDay()
         {

@@ -7,7 +7,9 @@ namespace DiOfis.Tasks
 {
     /// <summary>
     /// Taşıma görevi: bir yerde beliren eşya alınıp hedefe bırakılır.
-    /// "Dosyayı çöpe at", "Dosyayı al, X'e götür", "X'e kahve götür" ve "WC'ye peçete götür" böyle çalışır.
+    /// "Masa 2’deki dosyayı al, Masa 4’e götür", "Masa 3’e kahve götür" ve "WC’ye peçete götür" böyle çalışır.
+    /// Stajyerin hatasında yazı eşyanın yerini söylemez: "Masa 4’ün dosyası yanlış masada, bulup yerine götür".
+    /// Yalnızca görevin kendi eşyası sayılır; başka masanın dosyası bu görevi bitirmez.
     /// </summary>
     public class CarryTask : OfficeTask
     {
@@ -22,16 +24,17 @@ namespace DiOfis.Tasks
         [SerializeField] private PlaceKind[] bringTo = new PlaceKind[0];
 
         private TaskBoard board;
+        private OfficePlace source;
         private OfficePlace[] targets = new OfficePlace[0];
+
+        /// <summary>Eşyanın alınacağı yerin görev yazısındaki hâli: "Masa 2’deki".</summary>
+        public string SourceName => source.In;
+
+        /// <summary>Eşyanın götürüleceği yer.</summary>
+        protected OfficePlace Target => targets[0];
 
         /// <summary>Görevin sahnedeki eşyası; dosyası yazıcıda olan görevde null.</summary>
         protected Carryable Item { get; set; }
-
-        /// <summary>Şu an taşınması gereken eşyanın türü.</summary>
-        protected virtual Carryable CurrentPrefab => itemPrefab;
-
-        /// <summary>Hedefin görev yazısındaki hâli: "Masa 3’e", "çöp kutusuna"...</summary>
-        protected string TargetName { get; private set; }
 
         /// <summary>Listede şu an duran taşıma görevleri.</summary>
         private IEnumerable<CarryTask> CarryTasks => board.Active.OfType<CarryTask>();
@@ -39,33 +42,34 @@ namespace DiOfis.Tasks
         public override bool CanBegin(TaskBoard taskBoard)
         {
             board = taskBoard;
+
+            // Kahve makinesi bozuksa o gün kahve görevi gelmez.
+            if (takeFrom == PlaceKind.CoffeeMachine && board.IsCoffeeBroken) return false;
             return PossibleTargets().Any(target => PossibleSources(target).Any());
         }
 
         public override void Begin(TaskBoard taskBoard)
         {
             board = taskBoard;
-            OfficePlace target = Pick(PossibleTargets().Where(place => PossibleSources(place).Any()));
-            TargetName = target.To;
-            targets = board.Places.Where(place => place.To == TargetName).ToArray();
-            SetTitle(TargetName);
 
-            Pose spot = Pick(PossibleSources(target).SelectMany(place => place.FreeSpots()));
+            // Aynı adlı yerler (üç çöp kutusu gibi) tek hedef sayılır; yoksa o hedef diğerlerinden sık çıkardı.
+            OfficePlace target = Pick(PossibleTargets().Where(place => PossibleSources(place).Any())
+                .GroupBy(place => place.To).Select(same => same.First()));
+            targets = board.Places.Where(place => place.To == target.To).ToArray();
+            source = Pick(PossibleSources(target));
+            SetTitle(Target, source);
+
+            Pose spot = Pick(source.FreeSpots());
             Item = Instantiate(itemPrefab, spot.position, spot.rotation);
         }
 
         public override bool CheckDone()
         {
-            // Aynı eşyadan iki tane varsa hangisinin getirildiği fark etmez: iki dosyadan biri çöpe
-            // atılınca "Dosyayı çöpe at" biter, diğer dosya öbür göreve kalır.
-            foreach (CarryTask other in CarryTasks)
-            {
-                if (other.CurrentPrefab != CurrentPrefab || !IsDelivered(other.Item)) continue;
+            if (Item == null || !Item.WasReleased) return false;
 
-                (Item, other.Item) = (other.Item, Item);
-                return true;
-            }
-            return false;
+            // Çöp kutusuna girmesi yeter; masada veya odada eşyanın durması beklenir.
+            Vector3 center = Item.Center;
+            return targets.Any(place => (place.Kind == PlaceKind.TrashBin || Item.HasSettled) && place.Contains(center));
         }
 
         public override void End(bool completed)
@@ -87,49 +91,29 @@ namespace DiOfis.Tasks
             Item = null;
         }
 
-        /// <summary>Verilen eşya, bu görevin taşıdığı türden bir görev eşyası mı?</summary>
-        protected bool IsTaskItem(Carryable carried) => FindOwner(carried) != null;
-
-        /// <summary>
-        /// Eşya elden çıktı (yazıcıya girdi), görevin artık eşyası yok. Verilen eşya başka görevinse
-        /// o görev bununkini alır.
-        /// </summary>
-        protected void HandOver(Carryable carried)
-        {
-            FindOwner(carried).Item = Item;
-            Item = null;
-        }
-
-        private CarryTask FindOwner(Carryable carried)
-        {
-            return CarryTasks.FirstOrDefault(task => task.CurrentPrefab == CurrentPrefab && task.Item == carried);
-        }
-
-        private bool IsDelivered(Carryable carried)
-        {
-            if (carried == null || !carried.WasReleased) return false;
-
-            // Çöp kutusuna girmesi yeter; masada veya odada eşyanın durması beklenir.
-            Vector3 center = carried.Center;
-            return targets.Any(place => (place.Kind == PlaceKind.TrashBin || carried.HasSettled) && place.Contains(center));
-        }
-
         /// <summary>Hedef olabilecek yerler. İçinde zaten bir görev eşyası duran yer seçilmez.</summary>
         private IEnumerable<OfficePlace> PossibleTargets()
         {
             return board.Places.Where(place => bringTo.Contains(place.Kind) && !IsTaken(place)
-                && !CarryTasks.Any(task => task.Item != null && place.Contains(task.Item.Center)));
+                && !CarryTasks.Any(task => task.HasItemIn(place)));
         }
 
-        /// <summary>Eşyanın belirebileceği yerler.</summary>
+        /// <summary>
+        /// Eşyanın belirebileceği yerler. Üstünde başka görevin dosyası duran masada ikinci dosya belirmez;
+        /// yoksa "Masa 2’deki dosya" hangisi belli olmazdı.
+        /// </summary>
         private IEnumerable<OfficePlace> PossibleSources(OfficePlace target)
         {
             return board.Places.Where(place => place.Kind == takeFrom && place != target && !IsTaken(place)
+                && !CarryTasks.Any(task => task.itemPrefab == itemPrefab && task.HasItemIn(place))
                 && place.FreeSpots().Count > 0);
         }
 
-        /// <summary>Yer başka bir görevin hedefi mi? İki görev aynı yeri göstermez, orada yeni eşya da belirmez.</summary>
-        private bool IsTaken(OfficePlace place) => CarryTasks.Any(task => task.targets.Contains(place));
+        /// <summary>Yer başka bir görevde geçiyor mu? İki görev aynı masayı göstermez.</summary>
+        private bool IsTaken(OfficePlace place) => CarryTasks.Any(task => task.source == place || task.targets.Contains(place));
+
+        /// <summary>Görevin eşyası bu yerin içinde mi?</summary>
+        private bool HasItemIn(OfficePlace place) => Item != null && place.Contains(Item.Center);
 
         private static T Pick<T>(IEnumerable<T> options)
         {
